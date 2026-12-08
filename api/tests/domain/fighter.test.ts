@@ -45,17 +45,13 @@ describe('createFighter', () => {
   it('Refuse le nom vide', () => {
     expect(() => createFighter('', 'joueur', 7, 6, 5)).toThrow(ValidationError);
   });
-  it('Refuse les caractéristiques inférieures à 2 ou supérieures à 8', () => {
-    expect(() => createFighter('Test', 'joueur', 1, 6, 5)).toThrow(ValidationError);
-    expect(() => createFighter('Test', 'joueur', 7, 1, 5)).toThrow(ValidationError);
-    expect(() => createFighter('Test', 'joueur', 7, 6, 1)).toThrow(ValidationError);
-    expect(() => createFighter('Test', 'joueur', 9, 6, 5)).toThrow(ValidationError);
-    expect(() => createFighter('Test', 'joueur', 7, 9, 5)).toThrow(ValidationError);
-    expect(() => createFighter('Test', 'joueur', 7, 6, 9)).toThrow(ValidationError);
+  it.each([[1], [9], [5.5], [0], [-3]])('Refuse un Réflexe de %s', (reflexes) => {
+    expect(() => createFighter('JJ', 'joueur', reflexes, 5, 5)).toThrow(ValidationError);
   });
-  it('Refuse les caractéristiques avec des valeurs non entières', () => {
-    expect(() => createFighter('Test', 'joueur', 7.5, 6, 5)).toThrow(ValidationError);
-    expect(() => createFighter('Test', 'joueur', 7, 6.5, 5)).toThrow(ValidationError);
-    expect(() => createFighter('Test', 'joueur', 7, 6, 5.5)).toThrow(ValidationError);
+  it.each([[1], [9], [5.5], [0], [-3]])('Refuse un Corps de %s', (body) => {
+    expect(() => createFighter('JJ', 'joueur', 7, body, 5)).toThrow(ValidationError);
+  });
+  it.each([[1], [9], [5.5], [0], [-3]])('Refuse une Volonté de %s', (will) => {
+    expect(() => createFighter('JJ', 'joueur', 7, 5, will)).toThrow(ValidationError);
   });
 });
