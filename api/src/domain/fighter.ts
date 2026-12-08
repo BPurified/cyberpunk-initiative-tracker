@@ -1,6 +1,6 @@
 import { ValidationError } from './errors';
 
-export type FighterType = 'player' | 'npc';
+export type FighterType = 'joueur' | 'pnj';
 
 export interface Fighter {
   name: string;
