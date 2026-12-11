@@ -14,32 +14,37 @@ export interface Fighter {
 }
 
 export function calculateMaxHp(body: number, will: number): number {
-    return 10 + (5 * (Math.ceil((body + will) / 2)));
+  return 10 + (5 * (Math.ceil((body + will) / 2)));
 }
 
 export function createFighter(name: string, type: FighterType, reflexes: number, body: number, will: number): Fighter {
-  if (name === '' || name.trim() === '') {
+  if (name.trim() === '') {
     throw new ValidationError('Merci de renseigner un nom valide pour le combattant.');
   }
-  if (reflexes < 2 || reflexes > 8 || !Number.isInteger(reflexes)) {
-    throw new ValidationError('La valeur des réflexes doit être un nombre entier entre 2 et 8.');
-  }
-  if (body < 2 || body > 8 || !Number.isInteger(body)) {
-    throw new ValidationError('La valeur du corps doit être un nombre entier entre 2 et 8.');
-  }
-  if (will < 2 || will > 8 || !Number.isInteger(will)) {
-    throw new ValidationError('La valeur de la volonté doit être un nombre entier entre 2 et 8.');
-  }
+  assertValidStat(reflexes, 'des réflexes');
+  assertValidStat(body, 'du corps');
+  assertValidStat(will, 'de la volonté');
 
   const maxHp = calculateMaxHp(body, will);
   return {
-    name,
+    name: name.trim(),
     type,
     reflexes,
     body,
     will,
-    maxHp: maxHp,
+    maxHp,
     hp: maxHp,
     healUsed: false
   };
+}
+
+const MIN_STAT = 2;
+const MAX_STAT = 8;
+
+function assertValidStat(value: number, label: string): void {
+  if (!Number.isInteger(value) || value < MIN_STAT || value > MAX_STAT) {
+    throw new ValidationError(
+      `La valeur ${label} doit être un nombre entier entre ${MIN_STAT} et ${MAX_STAT}.`,
+    );
+  }
 }
