@@ -13,11 +13,13 @@ export interface Fighter {
   healUsed: boolean;
 }
 
+// La règle donne 10 PV de base, plus 5 PV par point de la moyenne arrondie de Corps et de Volonté.
 export function calculateMaxHp(body: number, will: number): number {
   return 10 + (5 * (Math.ceil((body + will) / 2)));
 }
 
 export function createFighter(name: string, type: FighterType, reflexes: number, body: number, will: number): Fighter {
+  // Vérifier et stocker le nom nettoyé évite les noms vides ou entourés d'espaces.
   if (name.trim() === '') {
     throw new ValidationError('Merci de renseigner un nom valide pour le combattant.');
   }
@@ -26,6 +28,7 @@ export function createFighter(name: string, type: FighterType, reflexes: number,
   assertValidStat(will, 'de la volonté');
 
   const maxHp = calculateMaxHp(body, will);
+  // Un combattant neuf commence au maximum de ses PV et n'a pas encore utilisé son soin.
   return {
     name: name.trim(),
     type,
@@ -38,6 +41,7 @@ export function createFighter(name: string, type: FighterType, reflexes: number,
   };
 }
 
+// Ces bornes inclusives s'appliquent aux Réflexes, au Corps et à la Volonté.
 const MIN_STAT = 2;
 const MAX_STAT = 8;
 

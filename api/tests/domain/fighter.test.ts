@@ -22,13 +22,13 @@ describe('calculateMaxHp', () => {
     [2, 2, 20],
     [8, 8, 50],
     [2, 3, 25],
-  ])("Corps %i et Volonté %i donnent %i points de vie", (body, will, expected) => {
+  ])("Calcule les PV pour Corps %i et Volonté %i : %i", (body, will, expected) => {
     expect(calculateMaxHp(body, will)).toBe(expected);
   });
 });
 
 describe('createFighter', () => {
-  it.each(cases)("Crée %s (%s) avec les bonnes valeurs", (name, type, reflexes, body, will, expectedMaxHp) => {
+  it.each(cases)("Crée %s (%s) avec ses statistiques et ses PV initiaux", (name, type, reflexes, body, will, expectedMaxHp) => {
     const fighter = createFighter(name, type, reflexes, body, will);
 
     expect(fighter).toEqual({
@@ -43,27 +43,27 @@ describe('createFighter', () => {
     });
   });
 
-  it("Enlève les espaces autour du nom", () => {
+  it("Retire les espaces superflus autour du nom", () => {
     expect(createFighter('  Johnny  ', 'joueur', 7, 6, 5).name).toBe('Johnny');
   });
 
-  it.each(["", "   "])("Refuse le nom vide ou composé d'espaces (%j)", (name) => {
+  it.each(["", "   "])("Rejette un nom vide ou composé d'espaces (%j)", (name) => {
     expect(() => createFighter(name, 'joueur', 7, 6, 5)).toThrow(ValidationError);
   });
 
-  it.each([[1], [9], [5.5], [0], [-3], [NaN]])("Refuse un Réflexe de %s", (reflexes) => {
+  it.each([[1], [9], [5.5], [0], [-3], [NaN]])("Rejette un Réflexe de %s hors de la plage autorisée", (reflexes) => {
     expect(() => createFighter('JJ', 'joueur', reflexes, 5, 5)).toThrow(ValidationError);
   });
 
-  it.each([[1], [9], [5.5], [0], [-3], [NaN]])("Refuse un Corps de %s", (body) => {
+  it.each([[1], [9], [5.5], [0], [-3], [NaN]])("Rejette un Corps de %s hors de la plage autorisée", (body) => {
     expect(() => createFighter('JJ', 'joueur', 7, body, 5)).toThrow(ValidationError);
   });
 
-  it.each([[1], [9], [5.5], [0], [-3], [NaN]])("Refuse une Volonté de %s", (will) => {
+  it.each([[1], [9], [5.5], [0], [-3], [NaN]])("Rejette une Volonté de %s hors de la plage autorisée", (will) => {
     expect(() => createFighter('JJ', 'joueur', 7, 5, will)).toThrow(ValidationError);
   });
 
-  it("Vérifie le message d'erreur pour la plage valide pour une caractéristique", () => {
+  it("Indique la plage autorisée dans le message d'erreur", () => {
     expect(() => createFighter('JJ', 'joueur', 7, 5, 9)).toThrow("La valeur de la volonté doit être un nombre entier entre 2 et 8.");
   });
 });
