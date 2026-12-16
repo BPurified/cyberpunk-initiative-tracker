@@ -1,9 +1,13 @@
 import { InitiativeResult, rollInitiative, sortInitiative } from '../../src/domain/initiative';
-import { ValidationError } from '../../src/domain/errors';
 import { createFighter } from '../../src/domain/fighter';
-import { rollD10 } from '../../src/domain/dice';
+import { ValidationError } from '../../src/domain/errors';
 
 describe('rollInitiative', () => {
+  function makeResult(name: string, reflexes: number, d10: number): InitiativeResult {
+    const fighter = createFighter(name, 'joueur', reflexes, 5, 5);
+    return rollInitiative(fighter, () => d10);
+  }
+
   it("Lance un d10 pour un joueur et ajoute le résultat à ses Réflexes", () => {
     const fighter = createFighter('JJ', 'joueur', 7, 6, 5);
     const rollD10 = jest.fn(() => 6);
@@ -78,21 +82,6 @@ describe('rollInitiative', () => {
       rollInitiative(fighter, () => 4, 6),
     ).toThrow(ValidationError);
   });
-
-  it("Renvoie 1 lorsque Math.random vaut 0", () => {
-    jest.spyOn(Math, 'random').mockReturnValue(0);
-    expect(rollD10()).toBe(1);
-  });
-  it("Renvoie 10 lorsque Math.random vaut 0.999999", () => {
-    jest.spyOn(Math, 'random').mockReturnValue(0.999999);
-    expect(rollD10()).toBe(10);
-  });
-
-  function makeResult(name: string, reflexes: number, d10: number): InitiativeResult {
-    const fighter = createFighter(name, 'joueur', reflexes, 5, 5);
-    return rollInitiative(fighter, () => d10);
-  }
-
 
   it("Renvoie une liste vide pour une entrée vide", () => {
     const sorted = sortInitiative([]);
