@@ -3,6 +3,7 @@ import { ValidationError } from './errors';
 export type FighterType = 'joueur' | 'pnj';
 
 export interface Fighter {
+  id: string;
   name: string;
   type: FighterType;
   reflexes: number;
@@ -18,7 +19,7 @@ export function calculateMaxHp(body: number, will: number): number {
   return 10 + (5 * (Math.ceil((body + will) / 2)));
 }
 
-export function createFighter(name: string, type: FighterType, reflexes: number, body: number, will: number): Fighter {
+export function createFighter(id: string, name: string, type: FighterType, reflexes: number, body: number, will: number): Fighter {
   // Vérifier et stocker le nom nettoyé évite les noms vides ou entourés d'espaces.
   if (name.trim() === '') {
     throw new ValidationError('Merci de renseigner un nom valide pour le combattant.');
@@ -30,6 +31,7 @@ export function createFighter(name: string, type: FighterType, reflexes: number,
   const maxHp = calculateMaxHp(body, will);
   // Un combattant neuf commence au maximum de ses PV et n'a pas encore utilisé son soin.
   return {
+    id,
     name: name.trim(),
     type,
     reflexes,

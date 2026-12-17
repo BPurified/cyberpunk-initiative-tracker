@@ -1,15 +1,12 @@
-import { InitiativeResult, rollInitiative, sortInitiative } from '../../src/domain/initiative';
+import { rollInitiative, sortInitiative } from '../../src/domain/initiative';
 import { createFighter } from '../../src/domain/fighter';
 import { ValidationError } from '../../src/domain/errors';
+import { makeFighter, makeResult } from '../helpers/fighters';
 
+// Tests pour la fonction de lancer d'initiative, qui vérifie le comportement pour les joueurs et les PNJ, ainsi que la validation des entrées.
 describe('rollInitiative', () => {
-  function makeResult(name: string, reflexes: number, d10: number): InitiativeResult {
-    const fighter = createFighter(name, 'joueur', reflexes, 5, 5);
-    return rollInitiative(fighter, () => d10);
-  }
-
   it("Lance un d10 pour un joueur et ajoute le résultat à ses Réflexes", () => {
-    const fighter = createFighter('JJ', 'joueur', 7, 6, 5);
+    const fighter = makeFighter('JJ', 'joueur', 7, 6, 5);
     const rollD10 = jest.fn(() => 6);
 
     expect(rollInitiative(fighter, rollD10)).toEqual({
@@ -21,7 +18,7 @@ describe('rollInitiative', () => {
   });
 
   it("Utilise le d10 saisi pour un PNJ sans lancer le dé", () => {
-    const fighter = createFighter('Zara', 'pnj', 8, 7, 6);
+    const fighter = makeFighter('Zara', 'pnj', 8, 7, 6);
     const rollD10 = jest.fn(() => 4);
 
     expect(rollInitiative(fighter, rollD10, 9)).toEqual({
@@ -33,7 +30,7 @@ describe('rollInitiative', () => {
   });
 
   it.each([1, 10])("Accepte la borne %i du d10 pour un joueur", (d10) => {
-    const fighter = createFighter('JJ', 'joueur', 7, 6, 5);
+    const fighter = makeFighter('JJ', 'joueur', 7, 6, 5);
     const rollD10 = jest.fn(() => d10);
 
     expect(rollInitiative(fighter, rollD10)).toEqual({
@@ -44,7 +41,7 @@ describe('rollInitiative', () => {
   });
 
   it.each([1, 10])("Accepte la borne %i du d10 pour un PNJ", (d10) => {
-    const fighter = createFighter('Zara', 'pnj', 8, 7, 6);
+    const fighter = makeFighter('Zara', 'pnj', 8, 7, 6);
     const rollD10 = jest.fn(() => 4);
 
     expect(rollInitiative(fighter, rollD10, d10)).toEqual({
@@ -56,19 +53,19 @@ describe('rollInitiative', () => {
   });
 
   it("Rejette un jet de d10 manquant pour un PNJ", () => {
-    const fighter = createFighter('Zara', 'pnj', 8, 7, 6);
+    const fighter = makeFighter('Zara', 'pnj', 8, 7, 6);
 
     expect(() => rollInitiative(fighter, () => 4)).toThrow(ValidationError);
   });
 
   it.each([0, 11, 3.5, NaN])("Rejette le jet de d10 invalide %s pour un joueur", (d10) => {
-    const fighter = createFighter('JJ', 'joueur', 7, 6, 5);
+    const fighter = makeFighter('JJ', 'joueur', 7, 6, 5);
 
     expect(() => rollInitiative(fighter, () => d10)).toThrow(ValidationError);
   });
 
   it.each([0, 11, 3.5, NaN])("Rejette le jet de d10 invalide %s pour un PNJ", (d10) => {
-    const fighter = createFighter('Zara', 'pnj', 8, 7, 6);
+    const fighter = makeFighter('Zara', 'pnj', 8, 7, 6);
     const rollD10 = jest.fn(() => 4);
 
     expect(() => rollInitiative(fighter, rollD10, d10)).toThrow(ValidationError);
@@ -76,13 +73,16 @@ describe('rollInitiative', () => {
   });
 
   it("Rejette un jet de d10 fourni manuellement pour un joueur", () => {
-    const fighter = createFighter('JJ', 'joueur', 7, 6, 5);
+    const fighter = makeFighter('JJ', 'joueur', 7, 6, 5);
 
     expect(() =>
       rollInitiative(fighter, () => 4, 6),
     ).toThrow(ValidationError);
-  });
+  });  
+});
 
+// Tests pour la fonction de tri d'initiative, qui vérifie l'ordre des combattants et la gestion des égalités.
+describe('sortInitiative', () => {
   it("Renvoie une liste vide pour une entrée vide", () => {
     const sorted = sortInitiative([]);
     expect(sorted).toEqual([]);
@@ -143,7 +143,7 @@ describe('rollInitiative', () => {
     expect(sorted.map((entry) => entry.simultaneous)).toEqual([true, true, false]);
   });
   
-  it("Marque comme simultanés les combattants ayant le même total et le même score de Réflexes", () => {
+  it("Marque simultanés uniquement les membres d'un même groupe", () => {
     const a = makeResult('A', 5, 3);   // total 8
     const b = makeResult('B', 7, 1);   // total 8 
     const c = makeResult('C', 7, 1);   // total 8 
@@ -173,4 +173,3 @@ describe('rollInitiative', () => {
     expect(sorted.map((entry) => entry.simultaneous)).toEqual([false, true, true, false]);
   });
 });
-

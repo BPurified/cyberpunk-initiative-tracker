@@ -1,12 +1,29 @@
-import { ValidationError } from "./errors";
 import { Fighter } from "./fighter";
+import { ValidationError } from "./errors";
 
+// Résultat d'un jet d'initiative pour un combattant donné.
 export interface InitiativeResult {
   fighter: Fighter;
   d10: number;
   total: number;
 }
 
+// Une entrée de tour représente un combattant dans l'ordre d'initiative, avec son rang et si d'autres combattants agissent simultanément.
+export interface TurnEntry {
+  result: InitiativeResult;
+  rank: number;
+  simultaneous: boolean;
+}
+
+// Un tour de combat est composé d'une liste d'entrées de tour, chacune représentant un combattant et son rang dans l'ordre d'initiative, ainsi que les potentiels nouveaux combattants.
+export interface Combat {
+  entries: TurnEntry[];
+  round: number;
+  activeRank: number;
+  pending: InitiativeResult[];
+}
+
+// Lance un jet d'initiative pour un combattant donné, en utilisant la fonction de lancer de d10 fournie.
 export function rollInitiative(
   fighter: Fighter,
   rollD10: () => number,
@@ -38,12 +55,7 @@ export function rollInitiative(
   };
 }
 
-export interface TurnEntry {
-  result: InitiativeResult;
-  rank: number;
-  simultaneous: boolean;
-}
-
+// Compare deux résultats d'initiative pour déterminer leur ordre dans le tour de combat.
 function compareInitiative(a: InitiativeResult, b: InitiativeResult): number {
   // Le total détermine l'ordre principal ; les Réflexes départagent les totaux égaux.
   if (b.total !== a.total) {
@@ -52,11 +64,12 @@ function compareInitiative(a: InitiativeResult, b: InitiativeResult): number {
   return b.fighter.reflexes - a.fighter.reflexes;
 }
 
+// Vérifie si deux résultats d'initiative appartiennent au même groupe (même total et même Réflexes).
 function isSameGroup(a: InitiativeResult, b: InitiativeResult): boolean {
-  // En cas d'égalité de total et de Réflexes, les combattants sont dans le même groupe.
   return a.total === b.total && a.fighter.reflexes === b.fighter.reflexes;
 }
 
+// Trie les résultats d'initiative et attribue un rang à chaque combattant, en marquant les égalités comme simultanées.
 export function sortInitiative(results: InitiativeResult[]): TurnEntry[] {
   const sorted = [...results].sort(compareInitiative);
 

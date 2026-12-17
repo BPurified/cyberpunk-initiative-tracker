@@ -1,5 +1,6 @@
 import { rollD10 } from '../../src/domain/dice';
 
+// Tests pour la fonction de lancer d'un dé à 10 faces, qui vérifie les valeurs renvoyées en fonction de Math.random et s'assure que les résultats sont des entiers compris entre 1 et 10.
 describe('rollD10', () => {
   afterEach(() => {
     jest.restoreAllMocks();
