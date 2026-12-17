@@ -103,3 +103,58 @@ export function sortInitiative(results: InitiativeResult[]): TurnEntry[] {
 
   return turnEntries;
 }
+
+// Démarre un nouveau combat avec les résultats d'initiative fournis.
+export function startCombat(results: InitiativeResult[]): Combat {
+  const entries = sortInitiative(results);
+  return {
+    entries,
+    round: 1,
+    activeRank: 1,
+    pending: [],
+  };
+}
+
+// Passe au rang suivant dans le tour de combat ou au prochain tour.
+export function nextTurn(combat: Combat): Combat {
+  const nextRank = combat.activeRank + 1;
+  const maxRank = Math.max(...combat.entries.map(entry => entry.rank));
+  let newEntries;
+
+  // Si le rang suivant dépasse le maximum, on passe au tour suivant et on revient au rang 1.
+  if (nextRank > maxRank) {
+    // Si des combattants ont été ajoutés pendant le tour, on les intègre dans l'ordre d'initiative pour le tour suivant.
+    if(combat.pending.length > 0) {
+      newEntries = sortInitiative([...combat.entries.map(entry => entry.result), ...combat.pending]);
+    }
+    return {
+      ...combat,
+      entries: newEntries || combat.entries,
+      round: combat.round + 1,
+      activeRank: 1,
+      pending: [],
+    };
+  } else {
+    return {
+      ...combat,
+      activeRank: nextRank,
+    };
+  }
+}
+
+// Ajoute un combattant à la liste des combattants en attente pour le prochain tour.
+export function addFighter(combat: Combat, result: InitiativeResult): Combat {
+  return {
+    ...combat,
+    pending: [...combat.pending, result],
+  };
+}
+
+// Supprime un combattant de la liste des combattants du combat.
+export function removeFighter(combat: Combat, fighterId: string): Combat {
+  const newEntries = combat.entries.filter(entry => entry.result.fighter.id !== fighterId);
+  return {
+    ...combat,
+    entries: newEntries,
+  };
+}
