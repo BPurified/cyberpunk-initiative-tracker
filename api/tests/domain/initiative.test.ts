@@ -1,5 +1,4 @@
 import { rollInitiative, sortInitiative } from '../../src/domain/initiative';
-import { createFighter } from '../../src/domain/fighter';
 import { ValidationError } from '../../src/domain/errors';
 import { makeFighter, makeResult } from '../helpers/fighters';
 

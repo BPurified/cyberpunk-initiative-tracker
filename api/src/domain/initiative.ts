@@ -141,20 +141,3 @@ export function nextTurn(combat: Combat): Combat {
     };
   }
 }
-
-// Ajoute un combattant à la liste des combattants en attente pour le prochain tour.
-export function addFighter(combat: Combat, result: InitiativeResult): Combat {
-  return {
-    ...combat,
-    pending: [...combat.pending, result],
-  };
-}
-
-// Supprime un combattant de la liste des combattants du combat.
-export function removeFighter(combat: Combat, fighterId: string): Combat {
-  const newEntries = combat.entries.filter(entry => entry.result.fighter.id !== fighterId);
-  return {
-    ...combat,
-    entries: newEntries,
-  };
-}
